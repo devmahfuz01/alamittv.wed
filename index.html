@@ -1,0 +1,1232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>ALAM IT TV | Ultimate Glass</title>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+ --bg:#090e1d;
+ --text:#f1f4ff;
+ --muted:#a2aec8;
+ --glass:rgba(255,255,255,.065);
+ --glass2:rgba(255,255,255,.105);
+ --border:rgba(255,255,255,.14);
+ --accent:#7895ff;
+ --accent2:#a67bff;
+ --panel:rgba(255,255,255,.045);
+ --input:rgba(0,0,0,.17);
+ --shadow:0 12px 40px rgba(0,0,0,.22);
+ --heart:#ff648d;
+}
+body.light{
+ --bg:#dce5f0;
+ --text:#263650;
+ --muted:#586b86;
+ --glass:rgba(240,246,255,.43);
+ --glass2:rgba(255,255,255,.58);
+ --border:rgba(255,255,255,.68);
+ --accent:#456bcf;
+ --accent2:#805bc8;
+ --panel:rgba(230,239,250,.32);
+ --input:rgba(220,231,245,.45);
+ --shadow:0 10px 30px rgba(50,70,110,.10);
+ --heart:#df4776;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100dvh;
+ background:
+ radial-gradient(ellipse at 10% 10%,rgba(77,87,220,.23),transparent 40%),
+ radial-gradient(ellipse at 90% 15%,rgba(13,154,200,.17),transparent 38%),
+ radial-gradient(ellipse at 50% 100%,rgba(135,70,210,.16),transparent 45%),
+ var(--bg);
+ color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+ transition:background .25s,color .25s;
+ overflow-x:hidden;
+}
+body.light{
+ background:
+ radial-gradient(ellipse at 10% 10%,rgba(112,143,220,.22),transparent 40%),
+ radial-gradient(ellipse at 90% 15%,rgba(75,172,195,.17),transparent 38%),
+ radial-gradient(ellipse at 50% 100%,rgba(151,120,205,.16),transparent 45%),
+ var(--bg);
+}
+button,input,select{font:inherit}
+button{color:inherit;cursor:pointer}
+.glass{
+ background:var(--glass);
+ border:1px solid var(--border);
+ backdrop-filter:blur(26px) saturate(155%);
+ -webkit-backdrop-filter:blur(26px) saturate(155%);
+ box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.app-header{
+ height:65px;
+ display:flex;align-items:center;
+ justify-content:space-between;
+ padding:0 22px;
+ border-bottom:1px solid var(--border);
+ background:var(--glass);
+ backdrop-filter:blur(25px);
+ position:relative;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-icon{
+ width:39px;height:39px;border-radius:12px;
+ display:grid;place-items:center;
+ color:white;font-size:19px;
+ background:linear-gradient(135deg,#527bff,#a16aff);
+ box-shadow:0 5px 22px rgba(100,100,255,.3);
+}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:-.5px}
+.brand-name span{color:#8ea6ff}
+.brand-sub{font-size:8px;letter-spacing:1.7px;color:var(--muted);margin-top:4px}
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-btn{
+ width:38px;height:38px;border-radius:11px;
+ border:1px solid var(--border);
+ background:var(--glass2);
+ display:grid;place-items:center;font-size:16px;
+}
+.header-btn:hover{background:var(--accent);color:white}
+.live-tag{
+ padding:8px 12px;border-radius:30px;
+ color:#62e6a1;font-size:10px;font-weight:700;
+ background:rgba(40,190,120,.09);
+ border:1px solid rgba(40,190,120,.2);
+}
+.workspace{
+ height:calc(100dvh - 65px);
+ min-height:500px;
+ padding:13px;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 350px;
+ gap:13px;
+}
+.main-area{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px}
+.player-card{
+ min-height:0;flex:1;
+ padding:12px;border-radius:19px;
+ display:flex;flex-direction:column;
+}
+.player-top{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ padding:1px 3px 11px;
+}
+.player-title{font-size:12px;font-weight:700}
+.player-sub{font-size:9px;color:var(--muted);margin-top:4px}
+.player-status{font-size:9px;color:#6ce8a9}
+.video-area{
+ flex:1;min-height:0;
+ position:relative;
+ background:#000;
+ border-radius:13px;
+ overflow:hidden;
+ border:1px solid rgba(255,255,255,.13);
+}
+#video{
+ width:100%;height:100%;
+ object-fit:contain;
+ display:block;
+ background:#000;
+}
+.video-area.zoom-cover #video{object-fit:cover}
+.video-area.zoom-fill #video{object-fit:fill}
+.video-area.zoom-contain #video{object-fit:contain}
+.video-filter{
+ position:absolute;inset:0;
+ background:#fff;
+ opacity:0;
+ pointer-events:none;
+ mix-blend-mode:soft-light;
+}
+.player-overlay{
+ position:absolute;inset:0;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ text-align:center;
+ background:rgba(5,9,20,.82);
+ backdrop-filter:blur(12px);
+ z-index:2;
+}
+.player-overlay.hidden{display:none}
+.overlay-play{
+ width:65px;height:65px;border-radius:50%;
+ display:grid;place-items:center;
+ color:white;font-size:25px;
+ background:linear-gradient(135deg,#527cff,#a26cff);
+ box-shadow:0 0 35px rgba(105,115,255,.45);
+ margin-bottom:15px;
+}
+.player-overlay h2{font-size:19px;margin:0 0 7px;color:white}
+.player-overlay p{font-size:11px;color:#bdc7dc;margin:0}
+.video-top-controls{
+ position:absolute;top:0;left:0;right:0;
+ z-index:4;padding:15px 17px;
+ display:flex;justify-content:space-between;
+ align-items:center;
+ background:linear-gradient(rgba(0,0,0,.72),transparent);
+ opacity:0;transition:.25s;
+}
+.video-area:hover .video-top-controls,
+.video-area:hover .controls,
+.video-area.controls-visible .video-top-controls,
+.video-area.controls-visible .controls{opacity:1}
+.video-top-name{color:white;font-size:12px;font-weight:600}
+.video-top-buttons{display:flex;gap:8px}
+.video-top-buttons button,
+.control-btn{
+ background:rgba(255,255,255,.13);
+ border:1px solid rgba(255,255,255,.19);
+ color:white;border-radius:9px;
+ display:grid;place-items:center;
+}
+.video-top-buttons button{width:34px;height:34px}
+.controls{
+ position:absolute;bottom:0;left:0;right:0;
+ z-index:5;padding:12px 15px 13px;
+ background:linear-gradient(transparent,rgba(0,0,0,.9));
+ opacity:0;transition:.25s;
+}
+.progress-row{
+ display:flex;align-items:center;gap:10px;
+ color:white;font-size:10px;margin-bottom:10px;
+}
+.progress-track{
+ flex:1;height:4px;border-radius:10px;
+ background:rgba(255,255,255,.28);
+ overflow:hidden;position:relative;
+}
+.progress-live{
+ height:100%;width:100%;
+ background:linear-gradient(90deg,#578aff,#69e3ba);
+ border-radius:10px;
+ animation:livePulse 2s infinite alternate;
+}
+@keyframes livePulse{from{opacity:.6}to{opacity:1}}
+.live-label{color:#68edaa;font-weight:800;letter-spacing:1px}
+.control-row{
+ display:flex;align-items:center;
+ justify-content:space-between;gap:8px;
+}
+.control-left,.control-right{
+ display:flex;align-items:center;gap:7px;
+}
+.control-btn{
+ width:35px;height:35px;font-size:15px;
+}
+.control-btn:hover{background:rgba(110,140,255,.55)}
+.play-main{width:40px;height:40px;font-size:19px}
+.volume-control{display:flex;align-items:center;gap:7px}
+.range{
+ width:78px;height:4px;accent-color:#8da8ff;
+ cursor:pointer;
+}
+.control-select{
+ color:white;background:rgba(25,32,52,.88);
+ border:1px solid rgba(255,255,255,.23);
+ border-radius:8px;padding:8px 7px;
+ font-size:10px;max-width:105px;
+ outline:none;
+}
+.control-select option{background:#172137;color:white}
+.player-bottom{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:10px;
+ padding:11px 3px 1px;
+}
+.current-info{display:flex;align-items:center;gap:10px;min-width:0}
+.current-logo{
+ width:43px;height:43px;border-radius:12px;
+ padding:5px;object-fit:contain;
+ background:rgba(255,255,255,.12);
+ border:1px solid var(--border);
+}
+.current-info h3{font-size:13px;margin:0 0 5px}
+.current-info p{font-size:9px;color:var(--muted);margin:0}
+.now-live{
+ font-size:9px;color:#63e6a1;
+ border:1px solid rgba(50,200,130,.2);
+ background:rgba(50,200,130,.08);
+ border-radius:30px;padding:8px 11px;
+ white-space:nowrap;
+}
+.categories-panel{
+ padding:10px 12px;
+ border-radius:15px;
+ flex-shrink:0;
+}
+.category-heading{
+ font-size:10px;color:var(--muted);
+ margin:0 0 8px 2px;
+ font-weight:600;
+}
+.category-list{
+ display:flex;gap:8px;
+ overflow-x:auto;
+ padding:2px 2px 5px;
+ scrollbar-width:thin;
+ scrollbar-color:var(--accent) transparent;
+ cursor:grab;
+}
+.category-list::-webkit-scrollbar{height:4px}
+.category-list::-webkit-scrollbar-thumb{
+ background:var(--accent);border-radius:10px;
+}
+.cat-btn{
+ flex-shrink:0;
+ padding:8px 13px;border-radius:30px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ color:var(--muted);font-size:10px;
+ white-space:nowrap;
+}
+.cat-btn.active{
+ background:linear-gradient(120deg,#5b7ef3,#9871e9);
+ color:white;border-color:transparent;
+}
+.cat-btn:hover{background:var(--glass2)}
+.sidebar{
+ min-height:0;height:100%;
+ border-radius:19px;
+ padding:13px;
+ display:flex;flex-direction:column;
+ overflow:hidden;
+}
+.side-heading{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ margin-bottom:12px;flex-shrink:0;
+}
+.side-heading h3{font-size:15px;margin:0}
+.count{
+ font-size:9px;color:var(--muted);
+ padding:6px 9px;border-radius:30px;
+ background:var(--glass2);
+ border:1px solid var(--border);
+}
+.search{position:relative;margin-bottom:10px;flex-shrink:0}
+.search input{
+ width:100%;height:39px;
+ padding:0 12px 0 35px;
+ color:var(--text);
+ background:var(--input);
+ border:1px solid var(--border);
+ border-radius:11px;outline:none;font-size:10px;
+}
+.search input::placeholder{color:var(--muted)}
+.search input:focus{border-color:var(--accent)}
+.search span{position:absolute;left:12px;top:10px;color:var(--muted)}
+.channel-list{
+ overflow-y:auto;flex:1;min-height:0;
+ padding:1px 3px 4px 0;
+ scrollbar-width:thin;
+ scrollbar-color:rgba(130,155,230,.55) transparent;
+}
+.channel{
+ display:flex;align-items:center;
+ gap:9px;padding:8px;
+ margin-bottom:7px;
+ border-radius:12px;
+ border:1px solid var(--border);
+ background:var(--glass);
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+ cursor:pointer;transition:.18s;
+}
+.channel:hover{background:var(--glass2);transform:translateY(-1px)}
+.channel.active{
+ background:var(--active);
+ border-color:var(--accent);
+}
+.logo-box{
+ width:39px;height:39px;flex-shrink:0;
+ display:grid;place-items:center;
+ overflow:hidden;border-radius:11px;
+ background:rgba(255,255,255,.16);
+ border:1px solid rgba(255,255,255,.3);
+ backdrop-filter:blur(15px);
+}
+.logo-box img{width:100%;height:100%;object-fit:contain;padding:4px}
+.channel-text{flex:1;min-width:0}
+.channel-name{
+ font-size:10px;font-weight:600;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.channel-group{font-size:9px;color:var(--muted);margin-top:4px}
+.heart-btn{
+ width:30px;height:30px;flex-shrink:0;
+ display:grid;place-items:center;
+ border-radius:9px;
+ border:1px solid var(--border);
+ background:var(--glass2);
+ color:var(--muted);font-size:16px;
+}
+.heart-btn.selected{color:var(--heart);background:rgba(255,85,130,.13)}
+.heart-btn:hover{border-color:var(--heart)}
+.empty{
+ padding:30px 10px;text-align:center;
+ color:var(--muted);font-size:11px;line-height:1.8;
+}
+.toast{
+ position:fixed;z-index:100;
+ left:50%;bottom:20px;transform:translateX(-50%);
+ background:rgba(25,35,60,.94);
+ border:1px solid rgba(255,255,255,.22);
+ backdrop-filter:blur(20px);
+ padding:12px 19px;border-radius:12px;
+ font-size:11px;color:white;display:none;
+}
+.footer{
+ text-align:center;font-size:9px;
+ color:var(--muted);padding:7px;
+}
+.settings-pop{
+ position:absolute;right:15px;bottom:75px;
+ z-index:8;padding:12px;border-radius:13px;
+ display:none;min-width:180px;
+}
+.settings-pop.show{display:block}
+.setting-label{font-size:10px;color:white;margin-bottom:7px}
+.setting-row{margin-bottom:12px}
+.setting-row:last-child{margin-bottom:0}
+.setting-row input{width:100%;accent-color:#829cff}
+.setting-row select{width:100%}
+.fullscreen .video-area{
+ border-radius:0;border:0;
+}
+.video-area:fullscreen{
+ width:100%;height:100%;
+ background:#000;
+}
+.video-area:fullscreen #video{object-fit:contain}
+.video-area:fullscreen .controls{padding:20px 30px}
+.video-area:fullscreen .control-btn{width:42px;height:42px}
+.video-area:fullscreen .video-top-controls{padding:22px 30px}
+@media(max-width:900px){
+ .workspace{
+  height:auto;min-height:calc(100dvh - 65px);
+  display:flex;flex-direction:column;
+ }
+ .main-area{flex:none}
+ .player-card{min-height:0}
+ .video-area{aspect-ratio:16/9;flex:none}
+ .sidebar{height:460px;min-height:400px}
+ .categories-panel{order:2}
+}
+@media(max-width:550px){
+ .app-header{height:58px;padding:0 11px}
+ .brand-icon{width:34px;height:34px}
+ .brand-name{font-size:15px}
+ .brand-sub{font-size:7px}
+ .header-actions{gap:6px}
+ .header-btn{width:33px;height:33px}
+ .live-tag{font-size:8px;padding:7px}
+ .workspace{padding:9px;gap:10px}
+ .player-card{padding:8px;border-radius:15px}
+ .video-area{border-radius:10px}
+ .player-bottom{padding-top:9px}
+ .current-logo{width:38px;height:38px}
+ .current-info h3{font-size:11px}
+ .sidebar{height:440px;min-height:0;padding:10px;border-radius:15px}
+ .categories-panel{padding:9px}
+ .control-btn{width:30px;height:30px;font-size:13px}
+ .play-main{width:35px;height:35px}
+ .range{width:48px}
+ .control-select{max-width:75px;font-size:9px;padding:6px 4px}
+ .controls{padding:8px}
+ .video-top-controls{padding:8px}
+}
+@media(max-width:370px){
+ .volume-control .range{display:none}
+ .control-select{max-width:62px}
+ .control-left,.control-right{gap:4px}
+}
+@media(hover:none){
+ .controls{opacity:1}
+ .video-top-controls{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<header class="app-header">
+ <div class="brand">
+  <div class="brand-icon">▶</div>
+  <div>
+   <div class="brand-name">ALAM IT <span>TV</span></div>
+   <div class="brand-sub">PREMIUM LIVE TELEVISION</div>
+  </div>
+ </div>
+ <div class="header-actions">
+  <span class="live-tag">● LIVE</span>
+  <button class="header-btn" id="themeBtn" title="Theme">☀</button>
+  <button class="header-btn" id="refreshBtn" title="Refresh">↻</button>
+ </div>
+</header>
+
+<main class="workspace">
+
+ <section class="main-area">
+
+  <div class="player-card glass">
+
+   <div class="player-top">
+    <div>
+     <div class="player-title">NOW PLAYING</div>
+     <div class="player-sub">Premium Live Entertainment</div>
+    </div>
+    <div class="player-status">● LIVE PLAYER</div>
+   </div>
+
+   <div class="video-area zoom-contain" id="videoArea">
+
+    <video id="video" playsinline preload="auto"></video>
+
+    <div class="player-overlay" id="overlay">
+     <div class="overlay-play">▶</div>
+     <h2 id="overlayTitle">ALAM IT TV</h2>
+     <p id="overlayText">Loading channels...</p>
+    </div>
+
+    <div class="video-top-controls">
+     <div class="video-top-name" id="topChannelName">ALAM IT TV</div>
+     <div class="video-top-buttons">
+      <button id="settingsBtn" title="Settings">⚙</button>
+      <button id="topFullscreen" title="Fullscreen">⛶</button>
+     </div>
+    </div>
+
+    <div class="settings-pop glass" id="settingsPop">
+     <div class="setting-row">
+      <div class="setting-label">Brightness</div>
+      <input type="range" id="brightness" min="40" max="150" value="100">
+     </div>
+     <div class="setting-row">
+      <div class="setting-label">Screen Mode</div>
+      <select class="control-select" id="zoomSelect">
+       <option value="contain">Fit Screen</option>
+       <option value="cover">Zoom</option>
+       <option value="fill">Stretch</option>
+      </select>
+     </div>
+     <div class="setting-row">
+      <div class="setting-label">Video Quality</div>
+      <select class="control-select" id="qualitySelect">
+       <option value="-1">Auto Quality</option>
+      </select>
+     </div>
+     <div class="setting-row">
+      <div class="setting-label">Audio Language</div>
+      <select class="control-select" id="audioSelect">
+       <option value="-1">Default Audio</option>
+      </select>
+     </div>
+     <div class="setting-row">
+      <div class="setting-label">Subtitles</div>
+      <select class="control-select" id="subtitleSelect">
+       <option value="-1">Off</option>
+      </select>
+     </div>
+    </div>
+
+    <div class="controls">
+
+     <div class="progress-row">
+      <span id="clock">00:00</span>
+      <div class="progress-track">
+       <div class="progress-live"></div>
+      </div>
+      <span class="live-label">● LIVE</span>
+     </div>
+
+     <div class="control-row">
+
+      <div class="control-left">
+       <button class="control-btn play-main" id="playBtn">▶</button>
+
+       <div class="volume-control">
+        <button class="control-btn" id="muteBtn">🔊</button>
+        <input class="range" type="range" id="volume"
+         min="0" max="100" value="100">
+       </div>
+      </div>
+
+      <div class="control-right">
+       <button class="control-btn" id="aspectBtn" title="Screen mode">▣</button>
+       <button class="control-btn" id="brightnessBtn" title="Brightness">☀</button>
+       <button class="control-btn" id="fullscreenBtn" title="Fullscreen">⛶</button>
+      </div>
+
+     </div>
+    </div>
+
+   </div>
+
+   <div class="player-bottom">
+    <div class="current-info">
+     <img id="currentLogo" class="current-logo" alt="Logo">
+     <div style="min-width:0">
+      <h3 id="currentName">Select a channel</h3>
+      <p id="currentGroup">ALAM IT TV · Live</p>
+     </div>
+    </div>
+    <div class="now-live">● ON AIR</div>
+   </div>
+
+  </div>
+
+  <div class="categories-panel glass">
+   <div class="category-heading">BROWSE CATEGORIES</div>
+   <div class="category-list" id="categories">
+    <button class="cat-btn active" data-group="all">All Channels</button>
+    <button class="cat-btn" data-group="favorites">♥ Favorites</button>
+   </div>
+  </div>
+
+  <div class="footer">
+   © <span id="year"></span> ALAM IT TV · Developed by Mahfuz
+  </div>
+
+ </section>
+
+ <aside class="sidebar glass">
+  <div class="side-heading">
+   <h3>Live Channels</h3>
+   <span class="count" id="channelCount">Loading...</span>
+  </div>
+
+  <div class="search">
+   <span>⌕</span>
+   <input id="search" type="search" placeholder="Search channels...">
+  </div>
+
+  <div class="channel-list" id="channelList">
+   <div class="empty">Loading playlist...</div>
+  </div>
+ </aside>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* PLAYLIST */
+
+const PLAYLIST_URL =
+'https://raw.githubusercontent.com/devmahfuz01/Tv-Channel/refs/heads/main/Alamittv.m3u';
+
+const $=id=>document.getElementById(id);
+
+const video=$('video');
+const videoArea=$('videoArea');
+const overlay=$('overlay');
+const channelList=$('channelList');
+const categories=$('categories');
+
+let channels=[];
+let currentChannel=null;
+let currentGroup='all';
+let hls=null;
+let controller=null;
+let favorites=new Set();
+
+$('year').textContent=new Date().getFullYear();
+
+/* STORAGE */
+
+try{
+ favorites=new Set(JSON.parse(
+  localStorage.getItem('alamitv_favorites')||'[]'
+ ));
+}catch(e){}
+
+function saveFavorites(){
+ localStorage.setItem('alamitv_favorites',JSON.stringify([...favorites]));
+}
+
+function toast(message){
+ const el=$('toast');
+ el.textContent=message;
+ el.style.display='block';
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display='none',2400);
+}
+
+/* THEME */
+
+function setTheme(theme){
+ document.body.classList.toggle('light',theme==='light');
+ $('themeBtn').textContent=theme==='light'?'☾':'☀';
+ localStorage.setItem('alamitv_theme',theme);
+}
+
+setTheme(localStorage.getItem('alamitv_theme')||'dark');
+
+$('themeBtn').onclick=()=>{
+ setTheme(document.body.classList.contains('light')?'dark':'light');
+};
+
+/* PARSER */
+
+function parseM3U(data){
+ const lines=data.replace(/^\uFEFF/,'').split(/\r?\n/);
+ const result=[];
+ let pending=null;
+
+ for(const raw of lines){
+  const line=raw.trim();
+  if(!line)continue;
+
+  if(line.startsWith('#EXTINF:')){
+   const comma=line.indexOf(',');
+   const info=comma>=0?line.slice(0,comma):line;
+   const display=comma>=0?line.slice(comma+1).trim():'';
+
+   const attr=key=>{
+    const escaped=key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const m=info.match(new RegExp(escaped+'="([^"]*)"','i'));
+    return m?m[1]:'';
+   };
+
+   pending={
+    name:display||attr('tvg-name')||'Unknown Channel',
+    logo:attr('tvg-logo'),
+    group:attr('group-title')||'Other'
+   };
+  }
+  else if(!line.startsWith('#')&&pending){
+   result.push({...pending,url:line});
+   pending=null;
+  }
+ }
+ return result;
+}
+
+/* PLAYLIST LOAD */
+
+async function loadPlaylist(){
+ if(controller)controller.abort();
+ controller=new AbortController();
+
+ overlay.classList.remove('hidden');
+ $('overlayTitle').textContent='ALAM IT TV';
+ $('overlayText').textContent='Loading channels...';
+ channelList.innerHTML='<div class="empty">Updating playlist...</div>';
+
+ try{
+  const separator=PLAYLIST_URL.includes('?')?'&':'?';
+  const response=await fetch(
+   PLAYLIST_URL+separator+'_='+Date.now(),
+   {cache:'no-store',signal:controller.signal}
+  );
+
+  if(!response.ok)throw Error('Playlist error '+response.status);
+
+  const data=await response.text();
+  const parsed=parseM3U(data);
+
+  if(!parsed.length)throw Error('No channels found');
+
+  channels=parsed;
+  renderCategories();
+
+  $('channelCount').textContent=channels.length+' Channels';
+
+  const previous=currentChannel
+   ?channels.findIndex(c=>c.url===currentChannel.url):-1;
+
+  renderChannels();
+  playChannel(previous>=0?previous:0);
+
+  toast(channels.length+' channels loaded');
+
+ }catch(error){
+  if(error.name==='AbortError')return;
+  $('overlayTitle').textContent='Playlist Error';
+  $('overlayText').textContent=error.message;
+  channelList.innerHTML='<div class="empty">Unable to load playlist.<br>'+error.message+'</div>';
+ }
+}
+
+/* CATEGORIES */
+
+function renderCategories(){
+ categories.innerHTML='';
+
+ const names=['all','favorites',...new Set(channels.map(c=>c.group))];
+
+ names.forEach(group=>{
+  const button=document.createElement('button');
+  button.className='cat-btn';
+  button.dataset.group=group;
+  button.textContent=group==='all'?'All Channels':
+   group==='favorites'?'♥ Favorites':group;
+  categories.appendChild(button);
+ });
+
+ updateCategories();
+}
+
+function updateCategories(){
+ [...categories.children].forEach(btn=>{
+  btn.classList.toggle('active',btn.dataset.group===currentGroup);
+ });
+}
+
+categories.addEventListener('click',e=>{
+ const btn=e.target.closest('.cat-btn');
+ if(!btn)return;
+ currentGroup=btn.dataset.group;
+ updateCategories();
+ renderChannels();
+});
+
+/* DESKTOP CATEGORY MOUSE WHEEL */
+
+categories.addEventListener('wheel',e=>{
+ if(categories.scrollWidth>categories.clientWidth){
+  e.preventDefault();
+  categories.scrollLeft+=e.deltaY||e.deltaX;
+ }
+},{passive:false});
+
+/* MOUSE DRAG CATEGORY BAR */
+
+let dragging=false,startX=0,scrollStart=0;
+
+categories.addEventListener('mousedown',e=>{
+ if(e.target.closest('button'))return;
+ dragging=true;
+ startX=e.pageX;
+ scrollStart=categories.scrollLeft;
+});
+
+window.addEventListener('mousemove',e=>{
+ if(!dragging)return;
+ categories.scrollLeft=scrollStart-(e.pageX-startX);
+});
+
+window.addEventListener('mouseup',()=>dragging=false);
+
+/* FAVORITES */
+
+function toggleFavorite(url){
+ if(favorites.has(url)){
+  favorites.delete(url);
+  toast('Removed from Favorites');
+ }else{
+  favorites.add(url);
+  toast('Added to Favorites ♥');
+ }
+ saveFavorites();
+ renderChannels();
+}
+
+/* CHANNEL LIST */
+
+function renderChannels(){
+ const query=$('search').value.trim().toLowerCase();
+
+ const filtered=channels
+  .map((ch,index)=>({...ch,index}))
+  .filter(ch=>{
+   const searchMatch=ch.name.toLowerCase().includes(query);
+   const groupMatch=
+    currentGroup==='all'||
+    (currentGroup==='favorites'&&favorites.has(ch.url))||
+    ch.group===currentGroup;
+   return searchMatch&&groupMatch;
+  });
+
+ channelList.innerHTML='';
+
+ if(!filtered.length){
+  channelList.innerHTML='<div class="empty">'+
+   (currentGroup==='favorites'
+    ?'♥ No favorite channels yet.'
+    :'No channels found.')+'</div>';
+  return;
+ }
+
+ filtered.forEach(ch=>{
+  const item=document.createElement('div');
+  item.className='channel'+
+   (currentChannel&&currentChannel.url===ch.url?' active':'');
+
+  const logo=document.createElement('div');
+  logo.className='logo-box';
+
+  if(ch.logo){
+   const img=document.createElement('img');
+   img.src=ch.logo;
+   img.loading='lazy';
+   img.onerror=()=>img.style.display='none';
+   logo.appendChild(img);
+  }else{
+   logo.textContent='▶';
+  }
+
+  const text=document.createElement('div');
+  text.className='channel-text';
+
+  const name=document.createElement('div');
+  name.className='channel-name';
+  name.textContent=ch.name;
+
+  const group=document.createElement('div');
+  group.className='channel-group';
+  group.textContent=ch.group;
+
+  text.append(name,group);
+
+  const heart=document.createElement('button');
+  heart.className='heart-btn'+
+   (favorites.has(ch.url)?' selected':'');
+  heart.textContent=favorites.has(ch.url)?'♥':'♡';
+  heart.title='Toggle Favorite';
+
+  heart.onclick=e=>{
+   e.stopPropagation();
+   toggleFavorite(ch.url);
+  };
+
+  item.onclick=()=>playChannel(ch.index);
+  item.append(logo,text,heart);
+  channelList.appendChild(item);
+ });
+}
+
+$('search').addEventListener('input',renderChannels);
+
+/* QUALITY AND AUDIO TRACKS */
+
+function updateTracks(){
+ const quality=$('qualitySelect');
+ const audio=$('audioSelect');
+ const subtitle=$('subtitleSelect');
+
+ quality.innerHTML='<option value="-1">Auto Quality</option>';
+ audio.innerHTML='<option value="-1">Default Audio</option>';
+ subtitle.innerHTML='<option value="-1">Subtitles Off</option>';
+
+ if(!hls)return;
+
+ hls.levels.forEach((level,index)=>{
+  const option=document.createElement('option');
+  option.value=index;
+  option.textContent=level.height
+   ?level.height+'p'+(level.bitrate?' · '+Math.round(level.bitrate/1000)+' kbps':'')
+   :'Level '+(index+1);
+  quality.appendChild(option);
+ });
+
+ hls.audioTracks.forEach((track,index)=>{
+  const option=document.createElement('option');
+  option.value=index;
+  option.textContent=track.name||track.lang||'Audio '+(index+1);
+  audio.appendChild(option);
+ });
+
+ hls.subtitleTracks.forEach((track,index)=>{
+  const option=document.createElement('option');
+  option.value=index;
+  option.textContent=track.name||track.lang||'Subtitle '+(index+1);
+  subtitle.appendChild(option);
+ });
+
+ quality.value='-1';
+}
+
+$('qualitySelect').onchange=()=>{
+ if(hls)hls.currentLevel=Number($('qualitySelect').value);
+};
+
+$('audioSelect').onchange=()=>{
+ if(hls)hls.audioTrack=Number($('audioSelect').value);
+};
+
+$('subtitleSelect').onchange=()=>{
+ if(hls)hls.subtitleTrack=Number($('subtitleSelect').value);
+};
+
+/* PLAYER */
+
+function playChannel(index){
+ const ch=channels[index];
+ if(!ch)return;
+
+ currentChannel=ch;
+
+ $('currentName').textContent=ch.name;
+ $('currentGroup').textContent=ch.group+' · Channel '+(index+1);
+ $('topChannelName').textContent=ch.name;
+
+ const logo=$('currentLogo');
+ logo.src=ch.logo||'';
+ logo.style.visibility=ch.logo?'visible':'hidden';
+
+ renderChannels();
+
+ overlay.classList.remove('hidden');
+ $('overlayTitle').textContent=ch.name;
+ $('overlayText').textContent='Connecting to live stream...';
+
+ if(hls){hls.destroy();hls=null}
+
+ video.pause();
+ video.removeAttribute('src');
+ video.load();
+
+ $('qualitySelect').innerHTML='<option value="-1">Auto Quality</option>';
+ $('audioSelect').innerHTML='<option value="-1">Default Audio</option>';
+ $('subtitleSelect').innerHTML='<option value="-1">Subtitles Off</option>';
+
+ if(video.canPlayType('application/vnd.apple.mpegurl')){
+  video.src=ch.url;
+  video.play().catch(()=>{
+   $('overlayText').textContent='Press Play to start';
+  });
+ }
+ else if(Hls.isSupported()){
+  hls=new Hls({
+   enableWorker:true,
+   lowLatencyMode:false,
+   maxBufferLength:30,
+   backBufferLength:30,
+   manifestLoadingMaxRetry:3,
+   levelLoadingMaxRetry:3
+  });
+
+  hls.loadSource(ch.url);
+  hls.attachMedia(video);
+
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   updateTracks();
+   video.play().catch(()=>{
+    $('overlayText').textContent='Press Play to start';
+   });
+  });
+
+  hls.on(Hls.Events.AUDIO_TRACKS_UPDATED,updateTracks);
+  hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED,updateTracks);
+
+  hls.on(Hls.Events.LEVEL_SWITCHED,()=>{
+   updateResolution();
+  });
+
+  hls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal){
+    $('overlayText').textContent='Stream unavailable. Try another channel.';
+    hls.destroy();
+    hls=null;
+   }
+  });
+ }
+ else{
+  $('overlayText').textContent='Video format not supported.';
+ }
+
+ updatePlayButton();
+}
+
+/* PLAY PAUSE */
+
+function updatePlayButton(){
+ $('playBtn').textContent=video.paused?'▶':'Ⅱ';
+}
+
+$('playBtn').onclick=()=>{
+ if(video.paused)video.play().catch(()=>{});
+ else video.pause();
+};
+
+video.addEventListener('play',updatePlayButton);
+video.addEventListener('pause',updatePlayButton);
+
+video.addEventListener('playing',()=>{
+ overlay.classList.add('hidden');
+ updatePlayButton();
+});
+
+video.addEventListener('waiting',()=>{
+ if(currentChannel){
+  $('overlayText').textContent='Buffering live stream...';
+  overlay.classList.remove('hidden');
+ }
+});
+
+video.addEventListener('error',()=>{
+ if(currentChannel){
+  $('overlayText').textContent='Unable to play this stream.';
+ }
+});
+
+/* VOLUME */
+
+$('volume').oninput=()=>{
+ video.volume=Number($('volume').value)/100;
+ video.muted=false;
+ $('muteBtn').textContent=video.volume===0?'🔇':'🔊';
+};
+
+$('muteBtn').onclick=()=>{
+ video.muted=!video.muted;
+ $('muteBtn').textContent=video.muted?'🔇':'🔊';
+};
+
+/* BRIGHTNESS */
+
+$('brightness').oninput=()=>{
+ video.style.filter='brightness('+Number($('brightness').value)/100+')';
+};
+
+$('brightnessBtn').onclick=()=>{
+ $('settingsPop').classList.toggle('show');
+ $('brightness').focus();
+};
+
+/* SCREEN MODE */
+
+function setZoom(mode){
+ videoArea.classList.remove('zoom-contain','zoom-cover','zoom-fill');
+ videoArea.classList.add('zoom-'+mode);
+ $('zoomSelect').value=mode;
+}
+
+$('zoomSelect').onchange=()=>{
+ setZoom($('zoomSelect').value);
+};
+
+$('aspectBtn').onclick=()=>{
+ const modes=['contain','cover','fill'];
+ const current=modes.findIndex(m=>videoArea.classList.contains('zoom-'+m));
+ setZoom(modes[(current+1)%modes.length]);
+};
+
+/* SETTINGS */
+
+$('settingsBtn').onclick=()=>{
+ $('settingsPop').classList.toggle('show');
+};
+
+document.addEventListener('click',e=>{
+ if(!e.target.closest('#settingsPop')&&
+    !e.target.closest('#settingsBtn')&&
+    !e.target.closest('#brightnessBtn')){
+  $('settingsPop').classList.remove('show');
+ }
+});
+
+/* FULLSCREEN */
+
+async function toggleFullscreen(){
+ try{
+  if(!document.fullscreenElement){
+   await videoArea.requestFullscreen();
+  }else{
+   await document.exitFullscreen();
+  }
+ }catch(e){
+  toast('Fullscreen is not supported here');
+ }
+}
+
+$('fullscreenBtn').onclick=toggleFullscreen;
+$('topFullscreen').onclick=toggleFullscreen;
+
+/* RESOLUTION INFO */
+
+function updateResolution(){
+ const width=video.videoWidth;
+ const height=video.videoHeight;
+ if(width&&height){
+  $('playerStatus').textContent=height+'p';
+ }
+}
+
+video.addEventListener('loadedmetadata',()=>{
+ const h=video.videoHeight;
+ if(h){
+  $('playerStatus').textContent=h+'p';
+ }
+});
+
+/* LIVE CLOCK */
+
+function updateClock(){
+ const now=new Date();
+ $('clock').textContent=
+  now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+updateClock();
+setInterval(updateClock,1000);
+
+/* KEYBOARD SHORTCUTS */
+
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return;
+
+ if(e.code==='Space'){
+  e.preventDefault();
+  if(video.paused)video.play().catch(()=>{});
+  else video.pause();
+ }
+
+ if(e.key==='ArrowDown'&&channels.length&&currentChannel){
+  const i=channels.indexOf(currentChannel);
+  playChannel((i+1)%channels.length);
+ }
+
+ if(e.key==='ArrowUp'&&channels.length&&currentChannel){
+  const i=channels.indexOf(currentChannel);
+  playChannel((i-1+channels.length)%channels.length);
+ }
+
+ if(e.key.toLowerCase()==='f')toggleFullscreen();
+ if(e.key.toLowerCase()==='m'){
+  video.muted=!video.muted;
+  $('muteBtn').textContent=video.muted?'🔇':'🔊';
+ }
+});
+
+/* AUTO HIDE DESKTOP CONTROLS */
+
+let hideTimer;
+
+videoArea.addEventListener('mousemove',()=>{
+ videoArea.classList.add('controls-visible');
+ clearTimeout(hideTimer);
+ if(!video.paused){
+  hideTimer=setTimeout(()=>{
+   videoArea.classList.remove('controls-visible');
+  },3500);
+ }
+});
+
+videoArea.addEventListener('touchstart',()=>{
+ videoArea.classList.toggle('controls-visible');
+},{passive:true});
+
+/* REFRESH */
+
+$('refreshBtn').onclick=loadPlaylist;
+
+/* START */
+
+loadPlaylist();
+
+</script>
+</body>
+</html>
